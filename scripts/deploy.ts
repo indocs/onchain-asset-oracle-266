@@ -1,19 +1,41 @@
-// Deployment script for Hardhat
-import { ethers } from 'hardhat';
+import { ethers, network } from "hardhat";
+import fs from "fs";
+import path from "path";
 
 async function main() {
   const [deployer] = await ethers.getSigners();
-  console.log('Deploying from:', deployer.address);
+  console.log("Deploying OnchainAssetOracle with", deployer.address);
 
-  const OA = await ethers.getContractFactory('OnchainAssetOracle');
-  const oracle = await OA.deploy(deployer.address);
+  // Adjust constructor args here if needed
+  const OracleFactory = await ethers.getContractFactory("OnchainAssetOracle");
+  const oracle = await OracleFactory.deploy();
   await oracle.deployed();
 
-  console.log('OnchainAssetOracle deployed at:', oracle.address);
-  // Optional: set up initial updater or perform a test update if env vars allow
+  console.log("OnchainAssetOracle deployed at:", oracle.address);
+
+  // Persist deployed addresses per network for easy local integration
+  const root = path.resolve(__dirname, ".." );
+  const addrFile = path.resolve(root, "deployed-addresses.json");
+
+  let data: any = {};
+  if (fs.existsSync(addrFile)) {
+    try {
+      const raw = fs.readFileSync(addrFile, "utf8");
+      data = JSON.parse(raw);
+    } catch {
+      data = {};
+    }
+  }
+
+  const net = network.name || "unknown";
+  data[net] = data[net] || {};
+  data[net]["OnchainAssetOracle"] = oracle.address;
+
+  fs.writeFileSync(addrFile, JSON.stringify(data, null, 2));
+  console.log("Wrote deployed addresses to", addrFile);
 }
 
-main().catch((err) => {
-  console.error(err);
+main().catch((error) => {
+  console.error(error);
   process.exitCode = 1;
 });
