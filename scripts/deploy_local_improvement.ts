@@ -1,12 +1,15 @@
-// Lightweight placeholder script for local-improvement deployment steps
-// This script does not modify on-chain state and serves as a scaffold for future enhancements
+import hre from "hardhat";
 
 async function main() {
-  // Intentionally minimal: no network calls
-  console.log("[deploy_local_improvement] Placeholder script executed. No on-chain changes performed.");
+  const [deployer] = await hre.ethers.getSigners();
+  console.log("Deployer address:", deployer.address);
+
+  // This script is a lightweight helper for local runs to ensure the environment
+  // is correctly wired. It does not perform deployments by itself to avoid
+  // side effects in CI/test runs.
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
 });
