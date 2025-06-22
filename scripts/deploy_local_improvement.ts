@@ -1,12 +1,11 @@
-import hre from "hardhat";
+import "@nomiclabs/hardhat-ethers";
+import { ethers } from "hardhat";
 
 async function main() {
-  const [deployer] = await hre.ethers.getSigners();
-  console.log("Deployer address:", deployer.address);
-
-  // This script is a lightweight helper for local runs to ensure the environment
-  // is correctly wired. It does not perform deployments by itself to avoid
-  // side effects in CI/test runs.
+  // This file is a lightweight placeholder for local-improvement rollout.
+  // It can be extended to perform non-breaking deployment checks or migrations
+  // against a locally deployed instance.
+  console.log("[local-improvement] No-op deployment script executed. Ready for incremental upgrades.");
 }
 
 main().catch((error) => {
